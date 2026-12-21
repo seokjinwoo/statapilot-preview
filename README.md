@@ -1,4 +1,4 @@
-# StataPilot · v0.3.0-beta.2
+# <img src="docs/statapilot.svg" width="44" height="44" align="absmiddle" alt=""> StataPilot · v0.3.0-beta.2
 
 Windows에서 Stata 코드와 Markdown을 함께 작성하고 분석 결과를 표와 그래프로 확인하는 독립 오픈소스 시험판입니다. AI 없이 실행할 수 있으며, 필요하면 OpenAI 또는 Claude API로 분석을 요청할 수 있습니다.
 
