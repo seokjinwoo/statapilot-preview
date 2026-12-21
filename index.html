@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StataPilot</title><link rel="stylesheet" href="/style.css"><script defer src="/markdown-it.js"></script><script defer src="/app.js"></script><script defer src="/notebook.js"></script></head>
+<body>
+<header><b class="brand"><svg viewBox="0 0 32 32" width="31"><rect width="32" height="32" rx="9" fill="#365de9"/><path d="M8 23v-6m7 6V8m7 15V13" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg> StataPilot</b><div id="modes"><button id="doMode" class="chosen">Do-file</button><button id="nbMode">Notebook</button></div>
+<button id="open" data-icon="folder">데이터 열기</button><button id="importDo" data-icon="file">Do-file 열기</button><input hidden id="upload" type="file" accept=".do,.txt"><span class="grow"></span><span id="status">연결 중</span><button id="preferences">설정</button><button id="side" data-icon="panel" title="도우미 열기 / 닫기" aria-label="도우미"></button></header>
+<main>
+<aside><div class="dataset"><small>DATASET</small><h2 id="filename">—</h2><div id="counts"></div></div>
+<div class="tabs"><button class="active" id="vars">변수</button><button id="past">실행 기록</button></div>
+<div class="search"><input id="filter" placeholder="변수 검색" autocomplete="off"></div><div id="list"></div></aside>
+<section>
+<div id="notebook" hidden>
+<div id="nbBar">
+<button id="mdOpen" title="Markdown 열기" data-icon="folder">열기</button>
+<input id="mdFile" hidden type="file" accept=".md,.markdown,.txt">
+<label class="resultsOption" title=".md, HTML, Word, 한글, Excel 저장 시 Markdown 제목과 본문, 표, 그래프, 해석을 유지하고 Stata 명령어와 실행 로그를 제외합니다."><input type="checkbox" id="resultsOnly">결과만</label>
+<button id="mdSave" title="실행 결과와 그래프 포함 Markdown 저장" data-icon="download">.md</button>
+<button id="mdClean" title="실행 결과와 그래프 제외 Markdown 저장">원문 저장</button>
+<button id="htmlSave" title="결과 포함 HTML 저장">HTML</button>
+<select id="officeType" aria-label="문서 형식"><option value="docx">Word (.docx)</option><option value="hwpx">한글 (.hwpx)</option><option value="xlsx">Excel (.xlsx)</option></select>
+<button id="officeSave" title="표와 그래프를 포함한 문서 다운로드" data-icon="download">문서 저장</button>
+<span class="grow"></span><button id="resultsView" aria-pressed="false" aria-controls="nbPage" title="화면에서만 코드와 실행 로그 숨기기">결과만 보기</button><button id="mdSource">원문</button>
+<button id="runBook" class="primary" data-icon="play">전체 실행</button></div>
+<div id="nbPage"><div id="nbCells"></div>
+<div id="addEnd"><button id="newText">＋ Markdown</button><button id="newCode">＋ Stata</button></div></div>
+<textarea id="rawMd" aria-label="Markdown 원문" spellcheck="false" hidden></textarea>
+<div id="nbFoot"><span id="bookName">analysis.md</span><span class="grow"></span><span id="nbStatus">Shift + Enter로 블록 실행</span></div>
+</div>
+
+<article><div class="bar"><b data-icon="code" id="title">analysis.do</b><span class="grow"></span><button id="save" data-icon="download" title="Do-file 저장"></button><button class="primary" id="run" data-icon="play" title="선택 영역 또는 전체 실행 (Ctrl+D)">실행</button></div>
+<div id="editor"><div id="lines"></div><div id="layers"><pre id="color"></pre><textarea spellcheck="false" wrap="off" id="code" aria-label="Do-file 편집기">* 자동차 가격과 연비, 중량의 관계
+sysuse auto, clear
+summarize price mpg weight
+regress price mpg weight, vce(robust)
+</textarea></div></div>
+<div class="hint">Ctrl + D &nbsp; 선택 영역 또는 전체 실행<span class="grow"></span><span id="position"></span></div></article>
+<div id="split" title="드래그하여 높이 조절"></div>
+<div class="tabs resulttabs"><button class="active" id="result">결과</button><button id="data">데이터</button><button id="plot">그래프</button><span class="grow"></span><button id="copy" data-icon="copy" title="결과 복사"></button><button id="clean" data-icon="trash" title="결과창 비우기"></button></div>
+<div id="output"></div><div id="preview" hidden></div>
+<form id="console"><span>›</span><input id="cmd" placeholder="명령어 입력 · Enter로 실행 및 Do-file 기록" spellcheck="false" autocomplete="off"><button title="실행 (Enter)" data-icon="enter"></button></form>
+</section>
+<aside id="assistant"><div class="bar"><b data-icon="spark">분석 도우미</b><span class="grow"></span><small class="badge">미연결</small></div>
+<div class="intro"><div class="star" data-icon="spark"></div><h2>어떤 분석을 할까요?</h2><p>AI 연결 전에는 아래 예제 코드를 편집기에 추가해 볼 수 있습니다.</p>
+<div id="examples"></div></div>
+<div id="thread" hidden></div>
+<div class="chat"><div id="targetGraph">그래프 줄을 선택해 수정</div><div class="mode"><label><input id="agent" type="checkbox" checked> Stata 자동 분석</label><button id="stop" hidden>중지</button></div><div><label><input id="schema" type="checkbox">변수명</label><label><input id="last" type="checkbox">마지막 출력</label><button id="resetChat">초기화</button></div>
+<textarea id="ask" disabled placeholder="API 키 설정 후 대화할 수 있습니다"></textarea><div><span id="providerLabel">ChatGPT · GPT-4.1 mini</span><button class="primary" id="send" disabled data-icon="up" title="보내기"></button></div></div></aside>
+</main><footer><span data-icon="lock">로컬 세션</span><span id="cwd"></span><span class="grow"></span>UTF-8 &nbsp; · &nbsp; StataPilot 0.2</footer>
+<dialog id="prefs" aria-labelledby="prefsTitle">
+<h2 id="prefsTitle">설정</h2>
+<fieldset><legend>분석 도우미</legend>
+<label>LLM API<select id="provider"><option value="openai">ChatGPT · GPT-4.1 mini</option><option value="claude">Claude · Haiku 4.5</option></select></label>
+<label>API 키 <small id="keyStatus"></small><input type="password" id="sessionKey" autocomplete="off" spellcheck="false" placeholder="새 키를 입력하거나 기존 키 유지"></label>
+<p>입력한 키는 이 로컬 서버를 종료할 때까지 사용합니다. 서비스 변경 시 대화 기록은 초기화됩니다.</p></fieldset>
+<fieldset><legend>Stata</legend>
+<p id="activeStata"></p>
+<label>설치 위치<select id="stataPath"></select></label>
+<div class="bar"><label>에디션<select id="edition"><option value="auto">자동 선택</option><option value="be">BE</option><option value="se">SE</option><option value="mp">MP</option></select></label>
+<button id="browseStata">설치 폴더 선택</button></div>
+<p>신뢰하는 Stata 설치 폴더만 선택하세요. 변경한 설정은 다음 서버 시작부터 적용됩니다.</p></fieldset>
+<p role="alert" id="prefsError"></p>
+<div class="bar"><span class="grow"></span><button id="prefsCancel">취소</button><button class="primary" id="prefsSave">적용</button></div>
+</dialog>
+<div id="toast" hidden></div></body></html>
