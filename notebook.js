@@ -857,7 +857,19 @@ function insertAnswer(answer,auto=false){
  }
  mark();setAnchor(null);return true
 }
-window.book={insertAnswer,promptScope,scopeText,destination,revise,agentStart,agentPending,discardPending,agentResult,agentNote,agentFinish,get active(){return active},get dirty(){return changed},invalidate,
+window.book={
+ get running(){return running},get fileName(){return filename},
+ get modified(){return changed||serial>0},
+ documentText(){return raw.hidden?source(true):rawReport()},
+ saved(file){filename=file;changed=false;name()},
+ replaceDocument(text,file){
+  showResults(false)
+  if(!raw.hidden)setRaw(false)
+  serial=0;filename=file;load(text)
+  if(!all().length)cell(false,'',null,true)
+  changed=false;name();$('nbStatus').textContent=text?'신뢰하는 코드만 실행하세요.':'새 노트북'
+ },
+ insertAnswer,promptScope,scopeText,destination,revise,agentStart,agentPending,discardPending,agentResult,agentNote,agentFinish,get active(){return active},get dirty(){return changed},invalidate,
  insert(t){if(running)return;showResults(false);if(!raw.hidden)setRaw(false);cell(true,t,null,true)},
  variable(n){if(running)return;showResults(false);if(!raw.hidden)setRaw(false);if(!current)current=cell(true,'',null,true)
  current.classList.remove('hideCode');current.syncFold();resize(current.input)

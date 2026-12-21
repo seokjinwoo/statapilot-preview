@@ -57,7 +57,7 @@ sealed class Pilot : Form {
             var core = web.CoreWebView2;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            core.Settings.IsWebMessageEnabled = false;
+            core.Settings.IsWebMessageEnabled = true;
             core.Settings.AreHostObjectsAllowed = false;
             core.Settings.IsPasswordAutosaveEnabled = false;
             core.Settings.IsGeneralAutofillEnabled = false;
@@ -101,6 +101,13 @@ sealed class Pilot : Form {
                 if (e.IsSuccess) { ready = true; status.Hide(); }
                 else if (!ready) status.Text = "화면을 열 수 없습니다. 앱을 다시 실행하세요.";
             };
+            core.WebMessageReceived += (s,e) => {
+                if (e.Source.Split('#')[0] != uri.AbsoluteUri) return;
+                string message;
+                try { message = e.TryGetWebMessageAsString(); } catch (ArgumentException) { return; }
+                BeginInvoke((Action)(() => FileCommand(message)));
+            };
+            await core.AddScriptToExecuteOnDocumentCreatedAsync("window.pilotDesktop=true");
             core.Navigate(uri.AbsoluteUri);
         } catch (Exception ex) {
             if (closing) return;
@@ -109,6 +116,63 @@ sealed class Pilot : Form {
                 "앱을 시작하지 못했습니다. 설치 파일을 확인하세요. (" + ex.GetType().Name + ")";
             MessageBox.Show(this, msg, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
+        }
+    }
+
+    // Only native dialogs choose paths. Never accept paths from web content.
+    readonly string[] paths = new string[2];
+    readonly DateTime[] written = new DateTime[2];
+    readonly System.Web.Script.Serialization.JavaScriptSerializer json =
+        new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = 128 * 1024 * 1024 };
+    void FileCommand(string message) {
+        if (closing || !ready) return;
+        string[] request = message.Split(new char[]{'\n'}, 3);
+        if (request.Length != 3 || (request[1] != "do" && request[1] != "md")) return;
+        string action = request[0], ext = request[1];
+        int i = ext == "md" ? 1 : 0;
+        string filter = i == 1 ? "Markdown (*.md)|*.md" : "Stata Do-file (*.do)|*.do";
+        string path = paths[i], result = "cancel", text = "";
+        try {
+            if (action == "exit") { Close(); return; }
+            if (action == "new") {
+                path = null;
+            } else if (action == "open") {
+                using (var dialog = new OpenFileDialog { Filter = filter, RestoreDirectory = true }) {
+                    if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                    path = dialog.FileName;
+                    if (!String.Equals(Path.GetExtension(path), "."+ext, StringComparison.OrdinalIgnoreCase))
+                        throw new IOException();
+                    text = File.ReadAllText(path, new System.Text.UTF8Encoding(false,true));
+                }
+            } else if (action == "save" || action == "as") {
+                if (action == "as" || path == null) {
+                    using (var dialog = new SaveFileDialog { Filter = filter, DefaultExt = ext,
+                        FileName = path == null ? "analysis."+ext : Path.GetFileName(path),
+                        AddExtension = true, OverwritePrompt = true, RestoreDirectory = true }) {
+                        if (path != null) dialog.InitialDirectory = Path.GetDirectoryName(path);
+                        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                        path = dialog.FileName;
+                    }
+                } else if (File.GetLastWriteTimeUtc(path) != written[i] &&
+                    MessageBox.Show(this,"디스크에서 변경된 파일을 덮어쓸까요?", "StataPilot",
+                        MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                if (!String.Equals(Path.GetExtension(path), "."+ext, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException();
+                string tmp = Path.Combine(Path.GetDirectoryName(path), ".statapilot-"+Guid.NewGuid()+".tmp");
+                try {
+                    File.WriteAllText(tmp,request[2],new System.Text.UTF8Encoding(false,true));
+                    if (File.Exists(path)) File.Replace(tmp,path,null);
+                    else File.Move(tmp,path);
+                } finally { if (File.Exists(tmp)) File.Delete(tmp); }
+            } else return;
+            paths[i] = path;
+            if (path != null) written[i] = File.GetLastWriteTimeUtc(path);
+            result = "ok";
+        } catch (Exception) { result = "error"; }
+        finally {
+            if (!closing) web.CoreWebView2.PostWebMessageAsJson(json.Serialize(new {
+                result, text, name = path == null ? "analysis."+ext : Path.GetFileName(path)
+            }));
         }
     }
 

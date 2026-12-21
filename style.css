@@ -177,3 +177,11 @@ section.reading>:not(#notebook){display:none}
 #notice::backdrop{background:#17284266}
 #notice form{display:flex;justify-content:flex-end}
 #showNotice{padding:2px 7px;font-size:12px;color:inherit;text-decoration:underline}
+
+#fileMenu{position:relative}
+#fileToggle[aria-expanded=true]{background:#edf2ff;color:var(--blue)}
+#filePanel{position:absolute;z-index:200;left:0;top:calc(100% + 6px);width:264px;padding:6px;background:white;border:1px solid var(--edge);border-radius:10px;box-shadow:0 10px 32px #162b562b}
+#filePanel button{width:100%;justify-content:space-between;padding:9px 12px}
+#filePanel kbd{font:12px 'Segoe UI',sans-serif;color:#63718a}
+#filePanel hr{border:0;border-top:1px solid var(--edge);margin:5px 6px}
+@media(max-width:960px){header #importDo,header #open{display:none!important}}

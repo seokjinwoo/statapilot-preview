@@ -377,3 +377,78 @@ $('prefsSave').onclick=async()=>{
 $('showNotice').onclick=()=>$('notice').showModal()
 $('notice').onclose=()=>{try{sessionStorage.setItem('notice-seen','1')}catch{}}
 try{if(!sessionStorage.getItem('notice-seen'))$('notice').showModal()}catch{}
+
+// File commands always target the active editor, independently of report export settings.
+window.addEventListener('DOMContentLoaded',()=>{
+ const panel=$('filePanel'),toggle=$('fileToggle'),book=window.book
+ const host=window.pilotDesktop&&window.chrome?.webview
+ const legacyMd=$('mdSave').onclick
+ let pending=null
+ function menu(on){
+  panel.hidden=!on;toggle.setAttribute('aria-expanded',String(on))
+  panel.querySelector('[data-file="export"]').hidden=!book.active
+  panel.querySelector('[data-file="exit"]').hidden=!host
+ }
+ function replace(isMd,text,file){
+  if(isMd)book.replaceDocument(text,file)
+  else{
+   selectGraph(null);code.value=text;$('title').lastChild.textContent=file
+   dirty=false;paint();code.focus();code.setSelectionRange(0,0);sync()
+  }
+ }
+ function fileAction(action){
+  menu(false)
+  if(pending||document.querySelector('dialog[open]'))return
+  if(busy||book.running||$('resetChat').disabled)return toast('실행이 끝난 후 다시 시도하세요.')
+  const md=book.active,ext=md?'md':'do'
+  if(action==='settings')return $('preferences').click()
+  if(action==='data')return $('open').click()
+  if(action==='export')return $('officeSave').click()
+  if((action==='new'||(action==='open'&&host))&&(md?book.modified:dirty)
+    &&!confirm('현재 문서를 교체할까요? 저장하지 않은 변경 사항은 사라집니다.'))return
+  const saving=action==='save'||action==='as'
+  const text=saving?(md?book.documentText():code.value):''
+  if(host){
+   pending={md,saving,action,text}
+   host.postMessage(action+'\n'+ext+'\n'+text)
+   return
+  }
+  if(action==='new')return replace(md,'','analysis.'+ext)
+  if(action==='open')return $(md?'mdFile':'upload').click()
+  if(!saving)return
+  let name=md?book.fileName:$('title').textContent.trim()
+  if(action==='as'){
+   name=prompt('저장할 파일 이름',name)?.trim()
+   if(!name)return
+   if(!name.toLowerCase().endsWith('.'+ext))name+='.'+ext
+  }
+  const a=el('a','');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
+ if(host){
+  host.addEventListener('message',({data})=>{
+   if(!pending)return
+   const {md,saving,action,text}=pending;pending=null
+   if(data.result==='error')return toast('파일 처리 실패 · 확장자, UTF-8 인코딩 및 폴더 권한을 확인하세요.')
+   if(data.result!=='ok'||action==='exit')return
+   if(!saving)return replace(md,data.text,data.name)
+   if(text!==(md?book.documentText():code.value))return toast('이전 내용이 저장되었습니다. 변경 사항을 다시 저장하세요.')
+   if(md)book.saved(data.name)
+   else{dirty=false;$('title').lastChild.textContent=data.name}
+   toast(data.name+' 저장 완료')
+  })
+  $('importDo').onclick=$('mdOpen').onclick=()=>fileAction('open')
+  $('save').onclick=()=>fileAction('save')
+  $('mdSave').onclick=()=>$('resultsOnly').checked?legacyMd():fileAction('save')
+ }
+ toggle.onclick=()=>menu(panel.hidden)
+ panel.onclick=e=>{const b=e.target.closest('[data-file]');if(b)fileAction(b.dataset.file)}
+ document.addEventListener('pointerdown',e=>{if(!$('fileMenu').contains(e.target))menu(false)})
+ document.addEventListener('focusin',e=>{if(!$('fileMenu').contains(e.target))menu(false)})
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!panel.hidden){menu(false);toggle.focus();return}
+  if(!e.ctrlKey||e.altKey||e.isComposing||document.querySelector('dialog[open]'))return
+  const action={n:'new',o:'open',s:e.shiftKey?'as':'save'}[e.key.toLowerCase()]
+  if(action){e.preventDefault();if(!e.repeat)fileAction(action)}
+ },true)
+})
