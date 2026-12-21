@@ -7,6 +7,28 @@ Windows에서 Stata 코드와 Markdown을 함께 작성하고 분석 결과를 �
 > **사용 전 확인**
 > StataCorp, OpenAI, Anthropic의 공식 제품이 아닙니다. 별도의 정식 Stata 설치와 라이선스가 필요합니다. 이 프로그램은 사용자 권한으로 코드를 실행합니다. 데이터 사본을 사용하고 외부 코드를 먼저 검토하세요. AI 기능은 대화와 분석 정보를 외부 서비스로 전송하며 요금이 발생할 수 있습니다. 민감한 자료는 전송하지 마세요. 생성된 결과는 원본 Stata 출력으로 확인하세요. 시험판은 보증 없이 제공됩니다.
 
+## 예시 화면
+
+Stata 내장 자료 `auto.dta`의 자동차 74종을 사용했습니다. 아래 세 화면은 API 키 없이 StataNow 19.5 BE로 실행한 예시입니다.
+
+### Notebook에서 분석하기
+
+Markdown 본문 사이에 Stata 블록을 넣고 실행하면 기초통계와 회귀분석 표가 각 블록 바로 아래에 나타납니다. 코드와 로그는 블록별로 접을 수 있습니다.
+
+![Notebook에서 가격·연비·중량의 기초통계와 강건 표준오차 회귀분석을 실행한 화면](docs/screenshots/notebook.png)
+
+### 그래프와 해석만 읽기
+
+**결과만 보기**를 선택하면 명령어와 실행 로그가 숨겨집니다. 다음 화면은 자동차 중량과 가격의 산점도에 회귀선을 더하고 해석을 직접 작성한 예시입니다.
+
+![자동차 중량과 가격의 산점도, 회귀선, Markdown 해석이 표시된 결과 보기](docs/screenshots/graph.png)
+
+### Do-file에서 코드 실행하기
+
+편집기에서 실행할 줄을 선택한 뒤 `Ctrl+D`를 누르면 하단에서 Stata의 원본 출력을 확인할 수 있습니다. 선택한 줄이 없으면 전체 코드를 실행합니다.
+
+![Do-file 편집기와 기초통계 및 회귀분석의 Stata 원본 출력](docs/screenshots/do-file.png)
+
 ## Code signing policy
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md) · [Security policy](SECURITY.md) · [Windows build](https://github.com/seokjinwoo/statapilot-preview/actions/workflows/windows.yml)
