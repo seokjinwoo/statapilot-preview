@@ -11,3 +11,4 @@ ISCC.exe packaging\setup.iss
 ```
 
 The installer is written to `../../outputs`. The build includes Python and pinned dependencies with their license files. No Stata files, local settings, API keys or Git data should be packaged. Verify the output in an isolated user directory using the installer switches `/CHECKBUILD=1 /NOICONS /VERYSILENT /DIR=<absolute-new-test-path>`. This disables registration and shortcuts for the smoke test. Start the installed runtime with `runtime\python.exe -I -B -X utf8 launch.py`. Check the Stata connection, notebook and document exports. Publish the SHA-256 for the exact distributed binary. No signing key is provided.
+The Windows workflow uses packaging/build.ps1 on a clean checkout. It packages a git archive of HEAD, checks compiler integrity, and uploads one unsigned installer. Signing requires separate approval.

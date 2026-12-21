@@ -7,6 +7,12 @@ Windows에서 Stata 코드와 Markdown을 함께 작성하고 분석 결과를 �
 > **사용 전 확인**
 > StataCorp, OpenAI, Anthropic의 공식 제품이 아닙니다. 별도의 정식 Stata 설치와 라이선스가 필요합니다. 이 프로그램은 사용자 권한으로 코드를 실행합니다. 데이터 사본을 사용하고 외부 코드를 먼저 검토하세요. AI 기능은 대화와 분석 정보를 외부 서비스로 전송하며 요금이 발생할 수 있습니다. 민감한 자료는 전송하지 마세요. 생성된 결과는 원본 Stata 출력으로 확인하세요. 시험판은 보증 없이 제공됩니다.
 
+## Code signing policy
+
+[Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md) · [Security policy](SECURITY.md) · [Windows build](https://github.com/seokjinwoo/statapilot-preview/actions/workflows/windows.yml)
+
+SignPath Foundation 무료 코드 서명 지원을 신청하는 단계입니다. 현재 배포된 설치 파일은 서명되지 않았습니다. 승인 이후에도 실제로 서명된 버전은 릴리스에서 별도로 안내합니다.
+
 ## Stata 호환성
 
 **실행 확인 환경은 Windows 64비트, StataNow 19.5 BE, Python 3.11입니다.** 이 조합에서 Notebook 통계 분석, 회귀분석과 그래프 생성을 확인했습니다.
