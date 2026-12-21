@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status:** StataPilot is seeking approval for free code signing. The Windows installer in v0.3.0-beta.2 is unsigned. No certificate has been granted and no existing release has been signed by the Foundation.
+**Status:** StataPilot is seeking approval for free code signing. The Windows installer in v0.3.0-beta.3 is unsigned. No certificate has been granted and no existing release has been signed by the Foundation.
 
 The intended attribution for future approved releases is “Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).” This statement applies only once a release is explicitly marked as signed and its signature can be verified.
 

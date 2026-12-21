@@ -3,19 +3,39 @@ import json, os, urllib.error, urllib.request
 
 PROVIDERS={'openai':'OPENAI_API_KEY','claude':'ANTHROPIC_API_KEY'}
 session_keys={}
+if os.name=="nt":import pilot_vault
+
+def saved_key(provider):
+    if os.name!='nt':return ''
+    try:return pilot_vault.read(provider)
+    except (ValueError,OSError):return ''
+
 
 def credential(provider='openai'):
     name=PROVIDERS[provider]
     if provider in session_keys:return session_keys[provider]
-    return os.getenv(name,'').strip()
+    return saved_key(provider) or os.getenv(name,'').strip()
 
 def validate_key(provider,key):
     if provider not in PROVIDERS:raise ValueError('지원하지 않는 서비스입니다.')
     if not key:return
     if key.startswith('sk-ant-')!=(provider=='claude') or not key.startswith('sk-') or not key.isascii() or not key.isprintable() or ' ' in key or len(key)>512:
         raise ValueError('선택한 서비스와 키 형식을 확인하세요.')
-def configure(provider,key):
+def configure(provider,key,storage='session'):
     validate_key(provider,key)
+    if storage not in ('session','save','forget') or (storage!='session' and os.name!='nt'):
+        raise ValueError('지원하지 않는 키 보관 방식입니다.')
+    if storage=='save':
+        key=key or session_keys.get(provider) or saved_key(provider)
+        if not key:raise ValueError('저장할 키를 입력하세요.')
+        validate_key(provider,key)
+        pilot_vault.save(provider,key)
+        session_keys.pop(provider,None)
+        return
+    elif storage=='forget':
+        pilot_vault.forget(provider)
+        session_keys.pop(provider,None)
+        return
     if key:session_keys[provider]=key
 
 def claude_body(body):

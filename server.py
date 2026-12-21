@@ -5,7 +5,7 @@ from notebook_batch import prepare
 from notebook_macros import checked_scope, REF, CONTROL, compile_block, native_script
 from graph_style import restyle
 from guard import verified_command, is_graph
-from assistant_api import credential, chat, configure, validate_key, PROVIDERS
+from assistant_api import session_keys, saved_key, credential, chat, configure, validate_key, PROVIDERS
 import stata_settings as settings
 engine=None
 active_folder=None
@@ -120,8 +120,8 @@ def action(req):
             key=req.get('key','').strip()
             validate_key(provider,key)
             if req.get('stata')!=settings.read():settings.save(**req['stata'])
-            configure(provider,key)
-        return dict(ready={p:bool(credential(p)) for p in PROVIDERS},stata=settings.read(),folders=settings.folders(),engine=engine,active=active_folder)
+            configure(provider,key,req.get('storage','session'))
+        return dict(temporary={p:p in session_keys for p in PROVIDERS},saved={p:bool(saved_key(p)) for p in PROVIDERS},ready={p:bool(credential(p)) for p in PROVIDERS},stata=settings.read(),folders=settings.folders(),engine=engine,active=active_folder)
     if not engine:raise ValueError('설정에서 Stata 설치 위치와 에디션을 선택하고 다시 시작하세요.')
     if op in ('chat','agent_run') and req.get('agent'):
         if req.get('revision')!=len(history):

@@ -30,13 +30,13 @@ class Preview(unittest.TestCase):
             self.assertEqual(stata_settings.read(),dict(folder='',edition='auto'))
 
     def test_loopback(self):
-        with server.HTTPServer(('127.0.0.1',0),server.Handler) as srv,patch.object(server,'host','127.0.0.1:'+str(srv.server_port),create=True),patch.object(server,'credential',return_value='offline-only'):
+        with server.HTTPServer(('127.0.0.1',0),server.Handler) as srv,patch.object(server,'host','127.0.0.1:'+str(srv.server_port),create=True),patch.object(server,'credential',return_value='offline-only'),patch.object(server,'saved_key',return_value='offline-only'):
             t=threading.Thread(target=srv.serve_forever,daemon=True)
             t.start()
             try:
-                def call(method,path,h):
+                def call(method,path,h,payload=None):
                     c=http.client.HTTPConnection(server.host,timeout=5)
-                    c.request(method,path,b'{"op":"settings"}',h)
+                    c.request(method,path,payload,h)
                     r=c.getresponse()
                     body=r.read()
                     c.close()
@@ -48,7 +48,7 @@ class Preview(unittest.TestCase):
                 self.assertEqual(call('POST','/api',{}),403)
                 self.assertEqual(call('POST','/api',dict(hdr,Origin='https://example.org')),403)
                 self.assertEqual(call('POST','/export',dict(hdr,Host='localhost')),403)
-                self.assertEqual(call('POST','/api',hdr),200)
+                self.assertEqual(call('POST','/api',hdr,b'{"op":"settings"}'),200)
             finally:srv.shutdown()
 if __name__=='__main__':unittest.main()
 

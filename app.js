@@ -324,7 +324,10 @@ ask.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefa
 let preferences
 function providerChanged(){
  $('sessionKey').value=''
- $('keyStatus').textContent=preferences.ready[$('provider').value]?'기존 키 설정됨':'키 미설정'
+ const id=$('provider').value
+ $('keyStorageLabel').style.display=preferences.saved?'block':'none'
+ $('keyStorage').value='session'
+ $('keyStatus').textContent=preferences.temporary?.[id]?(preferences.saved?.[id]?'세션 키 사용 중 · 별도 저장 키 있음':'세션 키 사용 중'):preferences.saved?.[id]?'Windows 저장됨':preferences.ready[id]?'기존 키 설정됨':'키 미설정'
 }
 function listEditions(){
  const ids=preferences.folders[$('stataPath').value]||Object.values(preferences.folders).flat()
@@ -360,7 +363,10 @@ $('prefsSave').onclick=async()=>{
  if(busy)return
  const next=$('provider').value
  const stata={folder:$('stataPath').value,edition:$('edition').value}
- const d=await request('configure',{provider:next,key:$('sessionKey').value.trim(),stata})
+ const storage=$('keyStorage').value
+ if(storage==='save'&&preferences.saved?.[next]&&($('sessionKey').value.trim()||preferences.temporary[next])&&!confirm('Windows에 저장한 키를 교체할까요?'))return
+ if(storage==='forget'&&!confirm('선택한 서비스의 저장된 키와 세션 키를 삭제할까요?'))return
+ const d=await request('configure',{provider:next,storage,key:$('sessionKey').value.trim(),stata})
  if(!d){$('prefsError').textContent=$('toast').textContent;return}
  if(provider!==next){provider=next;$('resetChat').click()}
  initAI(d.ready[provider])

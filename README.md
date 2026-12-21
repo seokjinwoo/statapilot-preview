@@ -1,8 +1,8 @@
-# <img src="docs/statapilot.svg" width="44" height="44" align="absmiddle" alt=""> StataPilot · v0.3.0-beta.2
+# <img src="docs/statapilot.svg" width="44" height="44" align="absmiddle" alt=""> StataPilot · v0.3.0-beta.3
 
 Windows에서 Stata 코드와 Markdown을 함께 작성하고 분석 결과를 표와 그래프로 확인하는 독립 오픈소스 시험판입니다. AI 없이 실행할 수 있으며, 필요하면 OpenAI 또는 Claude API로 분석을 요청할 수 있습니다.
 
-[Windows 시험판 다운로드](https://github.com/seokjinwoo/statapilot-preview/releases/tag/v0.3.0-beta.2) · [사용 전 확인 사항 및 면책 고지](DISCLAIMER.md) · [MIT 라이선스](LICENSE)
+[Windows 시험판 다운로드](https://github.com/seokjinwoo/statapilot-preview/releases/tag/v0.3.0-beta.3) · [사용 전 확인 사항 및 면책 고지](DISCLAIMER.md) · [MIT 라이선스](LICENSE)
 
 > **사용 전 확인**
 > StataCorp, OpenAI, Anthropic의 공식 제품이 아닙니다. 별도의 정식 Stata 설치와 라이선스가 필요합니다. 이 프로그램은 사용자 권한으로 코드를 실행합니다. 데이터 사본을 사용하고 외부 코드를 먼저 검토하세요. AI 기능은 대화와 분석 정보를 외부 서비스로 전송하며 요금이 발생할 수 있습니다. 민감한 자료는 전송하지 마세요. 생성된 결과는 원본 Stata 출력으로 확인하세요. 시험판은 보증 없이 제공됩니다.
@@ -51,8 +51,8 @@ SignPath Foundation 무료 코드 서명 지원을 신청하는 단계입니다.
 
 ## Windows 설치 파일로 시작하기
 
-1. [StataPilot Windows x64 설치 파일](https://github.com/seokjinwoo/statapilot-preview/releases/download/v0.3.0-beta.2/StataPilot-v0.3.0-beta.2-Setup-x64.exe)을 다운로드합니다. Windows 10/11 x64용이며 Stata는 별도로 설치되어 있어야 합니다.
-2. 설치 파일은 코드 서명이 없습니다. 다운로드 주소와 릴리스의 SHA256SUMS.txt를 확인하세요. PowerShell에서 `Get-FileHash .\StataPilot-v0.3.0-beta.2-Setup-x64.exe`를 사용합니다. 게시자를 확인할 수 없다는 경고가 표시될 수 있습니다.
+1. [StataPilot Windows x64 설치 파일](https://github.com/seokjinwoo/statapilot-preview/releases/download/v0.3.0-beta.3/StataPilot-v0.3.0-beta.3-Setup-x64.exe)을 다운로드합니다. Windows 10/11 x64용이며 Stata는 별도로 설치되어 있어야 합니다.
+2. 설치 파일은 코드 서명이 없습니다. 다운로드 주소와 릴리스의 SHA256SUMS.txt를 확인하세요. PowerShell에서 `Get-FileHash .\StataPilot-v0.3.0-beta.3-Setup-x64.exe`를 사용합니다. 게시자를 확인할 수 없다는 경고가 표시될 수 있습니다.
 3. 설치 후 시작 메뉴의 **StataPilot**을 실행합니다. 전용 Python 3.11.18과 패키지를 포함하므로 Python 설치, pip 실행, 시스템 PATH 변경이 필요 없습니다. 브라우저가 열리면 **설정**에서 Stata 연결을 확인하세요. AI는 선택 사항입니다.
 4. 콘솔에서 Ctrl+C로 종료합니다. 업데이트하거나 Windows 설정에서 앱을 제거하기 전에 서버를 종료하고 작업 파일을 설치 폴더 밖에 저장하세요.
 
@@ -61,8 +61,15 @@ SignPath Foundation 무료 코드 서명 지원을 신청하는 단계입니다.
 1. 위 호환성 표를 참고해 Windows에 Stata와 Python을 설치합니다.
 2. 릴리스의 Source code (zip)을 받아 쓰기 가능한 폴더에 압축을 모두 풉니다. `Install.cmd`를 실행하면 Python 3.11로 전용 가상환경을 만들고 필요한 패키지를 설치합니다. 인터넷 연결이 필요합니다.
 3. `Start.cmd`를 실행하고 상단 **설정**을 엽니다. Stata 설치 폴더와 BE·SE·MP 선택은 다음 시작부터 적용됩니다. 로컬에서 신뢰할 수 있는 설치 폴더만 지정하세요. 연결이 실패하면 자동 감지를 다시 선택하세요.
-4. ChatGPT(OpenAI)와 Claude(Anthropic) 중 하나를 선택하세요. 메뉴에 입력한 API 키는 실행 중인 서버 메모리에만 보관합니다. 서비스 선택은 탭별로 적용되며 서비스 전환 시 대화가 초기화됩니다. API를 사용하지 않아도 수동 분석이 가능합니다.
+4. ChatGPT(OpenAI)와 Claude(Anthropic) 중 하나를 선택하세요. API 키는 기본적으로 현재 실행에만 사용합니다. 서비스 선택은 탭별로 적용되며 서비스 전환 시 대화가 초기화됩니다. API를 사용하지 않아도 수동 분석이 가능합니다.
 5. Notebook에서 블록 상단 코드와 로그를 각각 접거나 펼칠 수 있습니다. 블록 접기는 다운로드 문서에 영향을 주지 않습니다.
+
+## API 키 저장과 삭제
+
+- **설정 → 분석 도우미**에서 ChatGPT 또는 Claude를 선택한 뒤 키를 입력합니다. **키 보관 → Windows 자격 증명 관리자에 저장 → 적용**을 선택하면 같은 Windows 계정에서 다음 실행 시 자동으로 불러옵니다. 두 서비스의 키는 각각 관리합니다.
+- 기본값은 이번 실행에만 새 키를 사용합니다. 이미 저장한 키는 교체하지 않으므로 다음 실행 때는 저장한 키를 사용합니다. 저장된 키가 없으면 해당 서비스의 환경 변수를 확인합니다.
+- **저장된 키와 세션 키 삭제 → 적용**으로 선택한 서비스의 키를 지웁니다. 다른 실행 중인 서버는 종료하세요. 환경 변수와 제공자 계정의 키는 별도로 관리해야 합니다. 앱을 제거해도 저장된 키는 남습니다. Windows 자격 증명 관리자에서도 StataPilot/API/openai 또는 StataPilot/API/claude 항목을 지울 수 있습니다.
+- 같은 Windows 계정에서 실행하는 프로그램이나 Stata 코드가 자격 증명에 접근할 수 있습니다. 공유 계정에는 저장하지 마세요. 키 만료일은 변경되지 않습니다.
 
 ## 주요 안전 사항
 

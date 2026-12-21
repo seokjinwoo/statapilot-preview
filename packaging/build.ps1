@@ -20,7 +20,7 @@ if ($p.ExitCode) {throw 'Compiler setup failed'}
 $out = (New-Item -ItemType Directory -Path ./dist).FullName
 & "$work\inno\ISCC.exe" /Q "/O$out" "$work\source\packaging\setup.iss"
 $files = @(Get-ChildItem $out -Filter '*.exe')
-if ($files.Count -ne 1 -or $files[0].VersionInfo.ProductName.Trim() -cne 'StataPilot' -or $files[0].VersionInfo.ProductVersion.Trim() -cne '0.3.0-beta.2' -or $files[0].VersionInfo.FileVersion.Trim() -cne '0.3.0-beta.2') {throw 'Unexpected output'}
+if ($files.Count -ne 1 -or $files[0].VersionInfo.ProductName.Trim() -cne 'StataPilot' -or $files[0].VersionInfo.ProductVersion.Trim() -cne '0.3.0-beta.3' -or $files[0].VersionInfo.FileVersion.Trim() -cne '0.3.0-beta.3') {throw 'Unexpected output'}
 $files[0].VersionInfo | Format-List ProductName, ProductVersion, FileVersion
 Get-FileHash $files[0].FullName | Format-List
 

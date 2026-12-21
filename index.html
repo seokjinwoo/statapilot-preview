@@ -62,7 +62,11 @@ regress price mpg weight, vce(robust)
 <fieldset><legend>분석 도우미</legend>
 <label>LLM API<select id="provider"><option value="openai">ChatGPT · GPT-4.1 mini</option><option value="claude">Claude · Haiku 4.5</option></select></label>
 <label>API 키 <small id="keyStatus"></small><input type="password" id="sessionKey" autocomplete="off" spellcheck="false" placeholder="새 키를 입력하거나 기존 키 유지"></label>
-<p>입력한 키는 이 로컬 서버를 종료할 때까지 사용합니다. 서비스 변경 시 대화 기록은 초기화됩니다.</p></fieldset>
+<label id="keyStorageLabel" style="display:none">키 보관<select id="keyStorage">
+<option value="session">기존 저장 유지 · 새 키는 이번 실행만</option>
+<option value="save">Windows 자격 증명 관리자에 저장</option>
+<option value="forget">저장된 키와 세션 키 삭제</option></select></label>
+<p>저장한 키는 다음 실행부터 자동으로 불러옵니다. 공유 계정에는 저장하지 마세요. 삭제해도 환경 변수와 제공자 계정은 유지됩니다. 서비스 변경 시 대화 기록은 초기화됩니다.</p></fieldset>
 <fieldset><legend>Stata</legend>
 <p id="activeStata"></p>
 <p><strong>실행 확인</strong> · Windows 64비트, StataNow 19.5 BE, Python 3.11</p>
