@@ -1,8 +1,8 @@
-# <img src="docs/statapilot.svg" width="44" height="44" align="absmiddle" alt=""> StataPilot · v0.3.0-beta.3
+# <img src="docs/statapilot.svg" width="44" height="44" align="absmiddle" alt=""> StataPilot · v0.3.0-beta.4
 
 Windows에서 Stata 코드와 Markdown을 함께 작성하고 분석 결과를 표와 그래프로 확인하는 독립 오픈소스 시험판입니다. AI 없이 실행할 수 있으며, 필요하면 OpenAI 또는 Claude API로 분석을 요청할 수 있습니다.
 
-[Windows 시험판 다운로드](https://github.com/seokjinwoo/statapilot-preview/releases/tag/v0.3.0-beta.3) · [사용 전 확인 사항 및 면책 고지](DISCLAIMER.md) · [MIT 라이선스](LICENSE)
+[Windows 시험판 다운로드](https://github.com/seokjinwoo/statapilot-preview/releases/tag/v0.3.0-beta.4) · [사용 전 확인 사항 및 면책 고지](DISCLAIMER.md) · [MIT 라이선스](LICENSE)
 
 > **사용 전 확인**
 > StataCorp, OpenAI, Anthropic의 공식 제품이 아닙니다. 별도의 정식 Stata 설치와 라이선스가 필요합니다. 이 프로그램은 사용자 권한으로 코드를 실행합니다. 데이터 사본을 사용하고 외부 코드를 먼저 검토하세요. AI 기능은 대화와 분석 정보를 외부 서비스로 전송하며 요금이 발생할 수 있습니다. 민감한 자료는 전송하지 마세요. 생성된 결과는 원본 Stata 출력으로 확인하세요. 시험판은 보증 없이 제공됩니다.
@@ -51,10 +51,12 @@ SignPath Foundation 무료 코드 서명 지원을 신청하는 단계입니다.
 
 ## Windows 설치 파일로 시작하기
 
-1. [StataPilot Windows x64 설치 파일](https://github.com/seokjinwoo/statapilot-preview/releases/download/v0.3.0-beta.3/StataPilot-v0.3.0-beta.3-Setup-x64.exe)을 다운로드합니다. Windows 10/11 x64용이며 Stata는 별도로 설치되어 있어야 합니다.
-2. 설치 파일은 코드 서명이 없습니다. 다운로드 주소와 릴리스의 SHA256SUMS.txt를 확인하세요. PowerShell에서 `Get-FileHash .\StataPilot-v0.3.0-beta.3-Setup-x64.exe`를 사용합니다. 게시자를 확인할 수 없다는 경고가 표시될 수 있습니다.
-3. 설치 후 시작 메뉴의 **StataPilot**을 실행합니다. 전용 Python 3.11.18과 패키지를 포함하므로 Python 설치, pip 실행, 시스템 PATH 변경이 필요 없습니다. 브라우저가 열리면 **설정**에서 Stata 연결을 확인하세요. AI는 선택 사항입니다.
-4. 콘솔에서 Ctrl+C로 종료합니다. 업데이트하거나 Windows 설정에서 앱을 제거하기 전에 서버를 종료하고 작업 파일을 설치 폴더 밖에 저장하세요.
+설치판은 **StataPilot.exe**로 실행합니다. Windows 10/11 x64에서 .NET Framework 4.8과 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)이 필요합니다. 런타임이 없으면 Microsoft의 Evergreen 설치 프로그램으로 설치하세요. Chrome과 Edge 브라우저 창을 열지 않습니다.
+
+1. [StataPilot Windows x64 설치 파일](https://github.com/seokjinwoo/statapilot-preview/releases/download/v0.3.0-beta.4/StataPilot-v0.3.0-beta.4-Setup-x64.exe)을 다운로드합니다. Windows 10/11 x64용이며 Stata는 별도로 설치되어 있어야 합니다.
+2. 설치 파일은 코드 서명이 없습니다. 다운로드 주소와 릴리스의 SHA256SUMS.txt를 확인하세요. PowerShell에서 `Get-FileHash .\StataPilot-v0.3.0-beta.4-Setup-x64.exe`를 사용합니다. 게시자를 확인할 수 없다는 경고가 표시될 수 있습니다.
+3. 설치 후 시작 메뉴의 **StataPilot**을 실행합니다. 전용 Python 3.11.18과 패키지를 포함하므로 Python 설치, pip 실행, 시스템 PATH 변경이 필요 없습니다. Chrome이나 별도 콘솔 없이 전용 창이 열리면 **설정**에서 Stata 연결을 확인하세요. AI는 선택 사항입니다.
+4. 전용 창을 닫고 종료를 확인하면 해당 창의 분석 서버도 종료됩니다. 실행 중인 분석이 끝나고 작업을 저장한 뒤 닫으세요. 업데이트하거나 Windows 설정에서 앱을 제거하기 전에 서버를 종료하고 작업 파일을 설치 폴더 밖에 저장하세요.
 
 ## 소스로 실행하는 경우
 
@@ -75,7 +77,7 @@ SignPath Foundation 무료 코드 서명 지원을 신청하는 단계입니다.
 
 - AI 요청에는 선택한 제공자의 API 비용이 발생합니다. 변수명, 대화, 매크로, 통계, 오류 등에 민감한 내용이 없는지 확인하세요. 외부 파일이나 AI가 작성한 명령은 검토 후 실행하세요.
 - 로그인용 웹 서비스가 아닙니다. 같은 PC에서 로컬 서버에 접근 가능한 다른 프로세스까지 격리하지 않습니다. 다른 사람과 공유하는 PC에서는 사용하지 마세요.
-- 사용 후 콘솔에서 Ctrl+C로 종료하세요. 탭을 닫아도 서버와 메모리의 키는 유지됩니다.
+- 설치판은 전용 창을 닫아 종료합니다. 소스 실행 시에는 브라우저 탭만 닫아도 서버와 메모리의 키가 유지되므로 콘솔에서 Ctrl+C로 종료하세요.
 
 
 소스 사용자는 Start.cmd를 실행하세요. 콘솔 창을 열어 둔 동안 브라우저와 로컬 Stata 세션이 연결됩니다. 시작할 때마다 새 포트와 별도 세션을 사용합니다. 창을 닫았으면 콘솔에 표시된 주소를 브라우저에서 다시 열 수 있습니다. 종료 전 작업을 저장하고 콘솔에서 Ctrl+C를 누르세요.
@@ -98,7 +100,7 @@ SignPath Foundation 무료 코드 서명 지원을 신청하는 단계입니다.
 - 변수명을 클릭하면 명령창에 삽입됩니다. 실행 기록이나 오른쪽 예제 버튼은 편집기 끝에 코드를 추가합니다. 예제는 처음 몇 개의 숫자 변수를 사용하므로 연구 목적에 맞게 수정하세요.
 - 편집기에서 Ctrl+D 또는 실행 버튼을 누르면 선택한 부분을 실행합니다. 선택이 없으면 전체를 실행합니다. 기본 예제의 sysuse auto, clear는 현재 메모리 데이터를 교체합니다. 다른 자료를 분석할 때는 예제 코드를 지우세요.
 - 데이터 열기에서 DTA, CSV, Excel 파일을 선택하면 명령창에 불러오기 명령이 준비됩니다. 경로와 옵션을 검토하고 Enter를 누르세요. 상대경로의 기준은 아래 상태 표시줄의 Stata 작업 폴더입니다.
-- UTF-8 do-file을 열고 편집할 수 있습니다. 편집기 위 다운로드 버튼은 브라우저 다운로드 폴더에 사본을 저장합니다. 데이터 저장은 Stata save 명령을 사용하세요.
+- UTF-8 do-file을 열고 편집할 수 있습니다. 편집기 위 다운로드 버튼은 설치판에서는 Windows 저장 창을 열고, 소스 실행 시에는 브라우저의 다운로드 기능을 사용합니다. 데이터 저장은 Stata save 명령을 사용하세요.
 - 데이터 탭은 50행씩 앞 80열을 표시합니다. 셀은 500자까지 표시하고 숫자 결측 유형은 점으로 표시합니다. 그래프 탭은 현재 Stata 그래프를 PNG로 내보냅니다. 오른쪽 상단 아이콘으로 도우미를 접고 편집기 아래 경계선을 끌어 결과창을 넓힐 수 있습니다.
 
 ## 사용 범위

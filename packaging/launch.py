@@ -7,7 +7,7 @@ import sys
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root))
 os.chdir(root)
-if os.name == 'nt':
+if os.name == 'nt' and '--desktop' not in sys.argv:
     import ctypes
     ctypes.windll.kernel32.SetConsoleTitleW('StataPilot - Ctrl+C to stop')
 try:

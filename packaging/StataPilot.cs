@@ -1,0 +1,160 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+[assembly: AssemblyProduct("StataPilot")]
+[assembly: AssemblyTitle("StataPilot")]
+[assembly: AssemblyVersion("0.3.0.4")]
+[assembly: AssemblyInformationalVersion("0.3.0-beta.4")]
+
+sealed class Pilot : Form {
+    readonly WebView2 web = new WebView2();
+    readonly Process backend = new Process();
+    readonly Label status = new Label {
+        Text = "StataPilot   ·   Stata 연결 중…", Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleCenter, BackColor = Color.White,
+        ForeColor = Color.FromArgb(54,93,233), Font = new Font("Malgun Gothic", 15)
+    };
+    bool started, closing, ready;
+    int downloads;
+
+    [STAThread]
+    static void Main() {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new Pilot());
+    }
+
+    Pilot() {
+        Text = "StataPilot";
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        MinimumSize = new Size(920,640);
+        Size = new Size(1440,940);
+        StartPosition = FormStartPosition.CenterScreen;
+        WindowState = FormWindowState.Maximized;
+        web.Dock = DockStyle.Fill;
+        Controls.Add(web);
+        Controls.Add(status);
+        status.BringToFront();
+        Shown += Start;
+    }
+
+    async void Start(object sender, EventArgs args) {
+        string root = AppDomain.CurrentDomain.BaseDirectory;
+        try {
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                      "StataPilot", "WebView2");
+            var env = await CoreWebView2Environment.CreateAsync(null, folder);
+            if (closing) return;
+            await web.EnsureCoreWebView2Async(env);
+            if (closing) return;
+            var core = web.CoreWebView2;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            core.Settings.IsWebMessageEnabled = false;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.IsPasswordAutosaveEnabled = false;
+            core.Settings.IsGeneralAutofillEnabled = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.NewWindowRequested += (s,e) => e.Handled = true;
+            core.PermissionRequested += (s,e) => e.State = CoreWebView2PermissionState.Deny;
+            core.DownloadStarting += Save;
+            var url = new TaskCompletionSource<string>();
+            backend.StartInfo = new ProcessStartInfo {
+                FileName = Path.Combine(root, "runtime", "python.exe"),
+                Arguments = "-I -B -X utf8 -u launch.py --desktop --no-browser",
+                WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardInput = true, RedirectStandardError = true
+            };
+            backend.OutputDataReceived += (s,e) => {
+                if (e.Data != null && e.Data.StartsWith("http://127.0.0.1:"))
+                    url.TrySetResult(e.Data);
+            };
+            backend.EnableRaisingEvents = true;
+            backend.Exited += (s,e) => {
+                url.TrySetResult(null);
+                if (IsHandleCreated && !closing) BeginInvoke((Action)(() => {
+                    if (!closing) Text = "StataPilot · 분석 서버가 종료되었습니다";
+                }));
+            };
+            started = backend.Start();
+            backend.BeginOutputReadLine();
+            backend.BeginErrorReadLine();
+            if (await Task.WhenAny(url.Task, Task.Delay(90000)) != url.Task)
+                throw new TimeoutException();
+            if (closing) return;
+            Uri uri;
+            if (!Uri.TryCreate(await url.Task, UriKind.Absolute, out uri) ||
+                uri.Host != "127.0.0.1" || uri.Scheme != "http" || uri.AbsolutePath != "/")
+                throw new InvalidOperationException();
+            core.NavigationStarting += (s,e) => {
+                if (e.Uri.Split('#')[0] != uri.AbsoluteUri || (ready && e.Uri == uri.AbsoluteUri))
+                    e.Cancel = true;
+            };
+            core.NavigationCompleted += (s,e) => {
+                if (e.IsSuccess) { ready = true; status.Hide(); }
+                else if (!ready) status.Text = "화면을 열 수 없습니다. 앱을 다시 실행하세요.";
+            };
+            core.Navigate(uri.AbsoluteUri);
+        } catch (Exception ex) {
+            if (closing) return;
+            string msg = ex is WebView2RuntimeNotFoundException ?
+                "Microsoft Edge WebView2 Runtime을 설치한 뒤 다시 실행하세요." :
+                "앱을 시작하지 못했습니다. 설치 파일을 확인하세요. (" + ex.GetType().Name + ")";
+            MessageBox.Show(this, msg, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Close();
+        }
+    }
+
+    void Save(object sender, CoreWebView2DownloadStartingEventArgs e) {
+        var deferral = e.GetDeferral();
+        e.Handled = true;
+        BeginInvoke((Action)(() => {
+            try {
+                using (var dialog = new SaveFileDialog()) {
+                    dialog.FileName = Path.GetFileName(e.ResultFilePath);
+                    dialog.DefaultExt = Path.GetExtension(dialog.FileName).TrimStart('.');
+                    dialog.RestoreDirectory = true;
+                    dialog.OverwritePrompt = true;
+                    if (dialog.ShowDialog(this) != DialogResult.OK) { e.Cancel = true; return; }
+                    e.ResultFilePath = dialog.FileName;
+                    var op = e.DownloadOperation;
+                    downloads++;
+                    bool done = false;
+                    op.StateChanged += (s,a) => {
+                        if (done || op.State == CoreWebView2DownloadState.InProgress) return;
+                        done = true;
+                        downloads--;
+                        if (op.State == CoreWebView2DownloadState.Interrupted)
+                            Text = "StataPilot · 저장 실패, 다시 시도하세요";
+                        else Text = "StataPilot";
+                    };
+                }
+            } catch { e.Cancel = true; Text = "StataPilot · 저장 실패"; }
+            finally { deferral.Complete(); }
+        }));
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e) {
+        if (ready && e.CloseReason == CloseReason.UserClosing) {
+            if (downloads > 0) {
+                MessageBox.Show(this, "파일 저장이 끝난 후 다시 시도하세요.");
+                e.Cancel = true; return;
+            }
+            if (MessageBox.Show(this, "Stata 세션을 종료할까요? 저장하지 않은 작업은 사라집니다.",
+                "StataPilot", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes) { e.Cancel = true; return; }
+        }
+        closing = true;
+        if (started) {
+            try { backend.StandardInput.Close(); } catch (IOException) {}
+        }
+        base.OnFormClosing(e);
+    }
+}

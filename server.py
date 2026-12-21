@@ -1,4 +1,4 @@
-"""StataPilot. One local browser, one serial PyStata session."""
+"""StataPilot. One local client, one serial PyStata session."""
 import contextlib, io, json, os, secrets, sys, tempfile, webbrowser, base64
 from pathlib import Path
 from notebook_batch import prepare
@@ -254,7 +254,17 @@ if __name__=='__main__':
     host='127.0.0.1:'+str(server.server_port)
     print('http://'+host,flush=True)
     print('Keep this window open. Ctrl+C to stop.',flush=True)
-    if '--no-browser' not in sys.argv: webbrowser.open('http://'+host)
+    if '--desktop' in sys.argv:
+        # The desktop host owns the other end of the pipe. EOF also covers a crash.
+        import threading
+        def stop_with_window():
+            try:
+                sys.stdin.buffer.read(1)
+            finally:
+                server.shutdown()
+        threading.Thread(target=stop_with_window, daemon=True).start()
+    elif '--no-browser' not in sys.argv:
+        webbrowser.open('http://'+host)
     try: server.serve_forever()
     except KeyboardInterrupt: pass
     finally: server.server_close()

@@ -1,13 +1,13 @@
 # Privacy policy
 
-StataPilot is a local Windows application. The project maintainer operates no analytics, crash collection, or hosted analysis service. The local server listens on 127.0.0.1 and serves the application in your browser. It does not require an online account. Other processes on the same machine are not isolated from the local service.
+StataPilot is a local Windows application. The project maintainer operates no analytics, crash collection, or hosted analysis service. The local server listens on 127.0.0.1 and serves the installed app in a dedicated WebView2 window (or a browser when running from source). It does not require an online account. Other processes on the same machine are not isolated from the local service.
 
 ## Data and choices
 
 - Manual analysis uses your own Stata installation. Users can leave API credentials unset and use the application without AI. Commands you run can read files or access external services. Review code first.
 - When you ask for AI assistance, the selected service receives your prompt and recent conversation. Depending on the action, variable names and types, observation counts, macros, code, selected analysis, prior results, logs and errors may also be sent. Automated follow-up calls can include output from multiple commands. These may reveal personal data or confidential material. Only send information you have permission to share.
 - Settings uses session memory by default. Explicitly choosing Save writes a separate generic credential per provider in Windows Credential Manager for the current Windows user on this PC. Processes running as that user can access it. A session override takes priority over the saved key, then the process environment. The settings response contains status flags only for credentials.
-- Stop other servers with Ctrl+C. Closing a tab does not stop the server. Delete the selected provider’s saved and session keys in Settings or remove StataPilot/API/openai or StataPilot/API/claude in Credential Manager. Uninstalling leaves credentials intact. Remove environment variables and revoke provider keys separately.
+- Close the desktop window to stop its local server. WebView2 stores its profile under %LOCALAPPDATA%/StataPilot/WebView2. Stop source-mode servers with Ctrl+C. Closing a tab does not stop the server. Delete the selected provider’s saved and session keys in Settings or remove StataPilot/API/openai or StataPilot/API/claude in Credential Manager. Uninstalling leaves credentials intact. Remove environment variables and revoke provider keys separately.
 - The local session holds data, output and command history. Stata installation preferences are saved in .stata-local.json. The browser uses session storage for the notice display. Exported documents, logs and files created by Stata commands remain on your device until you remove them. Review them before sharing. Clearing the conversation does not delete records already sent to providers.
 - Downloads use GitHub. The source installer downloads dependencies from PyPI. The Windows installer includes its runtime. Other network activity depends on the services and Stata commands you use.
 
