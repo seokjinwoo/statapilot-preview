@@ -367,3 +367,7 @@ $('prefsSave').onclick=async()=>{
  $('prefs').close()
  toast('설정을 적용했습니다. Stata 설치 변경은 다음 시작부터 적용됩니다.')
 }
+
+$('showNotice').onclick=()=>$('notice').showModal()
+$('notice').onclose=()=>{try{sessionStorage.setItem('notice-seen','1')}catch{}}
+try{if(!sessionStorage.getItem('notice-seen'))$('notice').showModal()}catch{}

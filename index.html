@@ -44,7 +44,19 @@ regress price mpg weight, vce(robust)
 <div id="thread" hidden></div>
 <div class="chat"><div id="targetGraph">그래프 줄을 선택해 수정</div><div class="mode"><label><input id="agent" type="checkbox" checked> Stata 자동 분석</label><button id="stop" hidden>중지</button></div><div><label><input id="schema" type="checkbox">변수명</label><label><input id="last" type="checkbox">마지막 출력</label><button id="resetChat">초기화</button></div>
 <textarea id="ask" disabled placeholder="API 키 설정 후 대화할 수 있습니다"></textarea><div><span id="providerLabel">ChatGPT · GPT-4.1 mini</span><button class="primary" id="send" disabled data-icon="up" title="보내기"></button></div></div></aside>
-</main><footer><span data-icon="lock">로컬 세션</span><span id="cwd"></span><span class="grow"></span>UTF-8 &nbsp; · &nbsp; StataPilot 0.2</footer>
+</main><footer><span data-icon="lock">로컬 세션</span><span id="cwd"></span><span class="grow"></span>UTF-8 &nbsp; · &nbsp; <button id="showNotice">이용 안내 및 면책</button> StataPilot 0.3 β1</footer>
+<dialog id="notice" aria-labelledby="noticeTitle">
+<h2 id="noticeTitle">StataPilot 시험판 이용 안내</h2>
+<p>독립 개발한 MIT 라이선스 프로젝트입니다. StataCorp, OpenAI, Anthropic의 공식 제품이 아니며 정식 Stata 라이선스가 별도로 필요합니다.</p>
+<h3>코드 실행과 백업</h3>
+<p>명령은 내 PC 권한으로 실행됩니다. 파일 변경과 외부 통신이 가능하므로 코드를 먼저 검토하고 원자료를 백업하세요. 공용 PC나 외부 공개 서버에서 사용하지 마세요.</p>
+<h3>AI 사용과 비용</h3>
+<p>AI 기능은 질문과 대화, 변수 정보, 명령 및 분석 출력 등을 선택한 외부 API로 전송할 수 있습니다. 민감한 정보는 제외하세요. 요청 한 번에 여러 번 과금될 수 있습니다. AI 없이도 분석할 수 있습니다.</p>
+<h3>결과 검증과 책임</h3>
+<p>시험판은 보증 없이 제공됩니다. 수치와 AI 해석을 Stata 원본과 대조하세요. 내보낸 파일에 민감한 내용이 남을 수 있습니다.</p>
+<p>상세 고지는 배포 폴더의 DISCLAIMER.md와 LICENSE에 있습니다. 사용 후 콘솔에서 Ctrl+C로 서버를 종료하세요.</p>
+<form method="dialog"><button class="primary">닫기</button></form>
+</dialog>
 <dialog id="prefs" aria-labelledby="prefsTitle">
 <h2 id="prefsTitle">설정</h2>
 <fieldset><legend>분석 도우미</legend>

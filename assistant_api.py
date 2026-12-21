@@ -1,6 +1,5 @@
 from graph_style import LABELS, COLORS, FIELDS
 import json, os, urllib.error, urllib.request
-from pathlib import Path
 
 PROVIDERS={'openai':'OPENAI_API_KEY','claude':'ANTHROPIC_API_KEY'}
 session_keys={}
@@ -8,13 +7,7 @@ session_keys={}
 def credential(provider='openai'):
     name=PROVIDERS[provider]
     if provider in session_keys:return session_keys[provider]
-    if os.getenv(name):return os.environ[name].strip()
-    file=Path(__file__).resolve().parent.parent/'.env.local'
-    if file.exists():
-        for line in file.read_text(encoding='utf-8-sig').splitlines():
-            if line.startswith(name+'='):
-                return line.partition('=')[2].strip().strip('"').strip("'")
-    return ''
+    return os.getenv(name,'').strip()
 
 def validate_key(provider,key):
     if provider not in PROVIDERS:raise ValueError('지원하지 않는 서비스입니다.')
