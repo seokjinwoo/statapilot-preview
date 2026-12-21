@@ -2,9 +2,23 @@
 
 Windows에서 사용자가 보유한 Stata를 실행하는 로컬 도구입니다. GitHub에는 소스만 배포하며 웹 서버를 외부에 공개하거나 포트 포워딩하지 마세요. 서버를 실행한 사용자 권한으로 Stata가 실행됩니다. 신뢰할 수 있는 단일 사용자 PC에서만 사용하세요.
 
+## Stata 호환성
+
+**실행 확인 환경은 Windows 64비트, StataNow 19.5 BE, Python 3.11입니다.** 이 조합에서 Notebook 통계 분석, 회귀분석과 그래프 생성을 확인했습니다.
+
+| 버전 | StataPilot에서의 상태 |
+|---|---|
+| StataNow 19.5 BE | 실제 실행 확인. 기본 설치 폴더는 `StataNow19` |
+| Stata 19, 18, 17 | 기본 설치 폴더 자동 검색. 각 버전의 실행 호환성은 미검증 |
+| Stata 16 이하 | 지원하지 않음. Python에서 Stata를 호출하는 [PyStata의 최소 요구 버전](https://www.stata.com/python/pystata17/install.html)은 Stata 17 |
+
+- BE, SE, MP 중 설치된 64비트 에디션을 선택할 수 있습니다. SE와 MP는 실행 미검증입니다.
+- 기본 검색 폴더는 Windows Program Files 아래의 `StataNow19`, `Stata19`, `Stata18`, `Stata17`입니다. 다른 경로는 **설정 → Stata → 설치 폴더 선택**에서 지정하세요.
+- 설치 폴더에 `utilities/pystata`와 해당 에디션의 64비트 DLL이 모두 있어야 목록에 표시됩니다. 감지된 설치본을 실행하려면 유효한 Stata 라이선스가 필요합니다.
+
 ## 설치와 설정
 
-1. Windows에 정식 라이선스의 Stata와 호환 Python을 설치합니다. 테스트 환경은 Python 3.11 및 StataNow 19.5 BE입니다.
+1. 위 호환성 표를 참고해 Windows에 Stata와 Python을 설치합니다.
 2. 저장소를 내려받고 해당 폴더에서 `python -m pip install -r requirements.txt`를 실행합니다.
 3. `Start.cmd`를 실행하고 상단 **설정**을 엽니다. Stata 설치 폴더와 BE·SE·MP 선택은 다음 시작부터 적용됩니다. 로컬에서 신뢰할 수 있는 설치 폴더만 지정하세요. 연결이 실패하면 자동 감지를 다시 선택하세요.
 4. ChatGPT(OpenAI)와 Claude(Anthropic) 중 하나를 선택하세요. 메뉴에 입력한 API 키는 실행 중인 서버 메모리에만 보관합니다. 서비스 선택은 탭별로 적용되며 서비스 전환 시 대화가 초기화됩니다. API를 사용하지 않아도 수동 분석이 가능합니다.
