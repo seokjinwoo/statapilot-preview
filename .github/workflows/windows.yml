@@ -22,6 +22,8 @@ jobs:
           node --check app.js
           if ($LASTEXITCODE) { throw "Invalid app script" }
           node --check notebook.js
+          if ($LASTEXITCODE) { throw "Invalid notebook script" }
+          node test_kosis_prompt.js
       - name: Build installer from checked-out sources
         shell: pwsh
         run: ./packaging/build.ps1

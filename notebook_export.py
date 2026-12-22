@@ -151,4 +151,7 @@ def excel(items):
 
 def export(req):
     fmt=req['format']
+    if fmt in ('tex','tex-table'):
+        from latex_export import export_tex
+        return export_tex(blocks(req['items']),fmt=='tex-table')
     return {'docx':word,'hwpx':hangul,'xlsx':excel}[fmt](blocks(req['items'])),MIME[fmt]

@@ -4,9 +4,13 @@ from pathlib import Path
 from notebook_batch import prepare
 from notebook_macros import checked_scope, REF, CONTROL, compile_block, native_script
 from graph_style import restyle
-from guard import verified_command, is_graph
+from guard import TFR_GRAPH, verified_command, is_graph, example_name
 from assistant_api import session_keys, saved_key, credential, chat, configure, validate_key, PROVIDERS
 import stata_settings as settings
+import paper_table
+import ai_models, pilot_mcp, kosis_import, kosis_agent
+kosis_job = kosis_agent.Workflow()
+imports = kosis_import.Importer()
 engine=None
 active_folder=None
 from http.server import HTTPServer, BaseHTTPRequestHandler
@@ -33,7 +37,7 @@ def connect():
     raise RuntimeError('Set STATA_HOME to the local Stata installation folder.')
 
 def state():
-    return dict(revision=len(history),engine=engine, file=Path(Macro.getGlobal('c(filename)')).name,
+    return dict(revision=len(history),engine=engine, file=Path(Macro.getGlobal('c(filename)')).name or (Macro.getGlobal('c(frame)') if Macro.getGlobal('c(frame)').startswith('kosis_') else ''),
                 n=Data.getObsTotal(), cwd=Macro.getGlobal('c(pwd)'),
                 variables=[[Data.getVarName(i),Data.getVarType(i),Data.getVarLabel(i)]
                            for i in range(Data.getVarCount())])
@@ -111,18 +115,100 @@ def macro_action(req):
             item['text']='\n\n'.join('. '+p['line']+'\n'+p['text'] for p in parts)
         return dict(item=item,parts=parts,state=state(),exports=exports)
 
+def load_example(name):
+    # Resolve only files supplied with this Stata installation, never the working directory.
+    base=(Path(active_folder)/'ado'/'base').resolve()
+    path=(base/name[0]/(name+'.dta')).resolve()
+    if not path.is_relative_to(base) or not path.is_file() or any(x in str(path) for x in ('$',chr(96),'"')):
+        raise ValueError('설치된 Stata의 내장 예제 데이터만 불러올 수 있습니다.')
+    if Macro.getGlobal('c(changed)')!='0':
+        raise ValueError('현재 데이터에 저장하지 않은 변경이 있습니다. 작업을 저장한 뒤 다시 요청하세요.')
+    # No clear: Stata also checks for unsaved changes. Record a portable command.
+    item=run('use "'+path.as_posix()+'"')
+    item['code']='sysuse '+name
+    if item['failed']:
+        item['text']='내장 예제 데이터를 불러오지 못했습니다.'
+    current=state()
+    return dict(item=item,state=current,loaded=not item['failed'])
+
+def kosis_download(req):
+    import re
+    current=Macro.getGlobal('c(frame)')
+    if (not re.fullmatch('kosis_[a-f0-9]{8}',current) or current!=req.get('frame')
+            or len(history)!=req.get('revision') or not history
+            or history[-1]['code']!='frame change '+current):
+        raise ValueError('자료가 변경되었습니다. KOSIS에서 다시 불러와 주세요.')
+    fmt=req.get('format')
+    commands={'dta':'save "{path}"','csv':'export delimited using "{path}"',
+              'xlsx':'export excel using "{path}", firstrow(variables)'}
+    if fmt not in commands:raise ValueError('지원되지 않는 저장 형식입니다.')
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        path=Path(tmp)/('KOSIS.'+fmt)
+        if any(c in str(path) for c in ['$',chr(96),'"','\n','\r']):
+            raise ValueError('임시 경로에 사용할 수 없는 문자가 있습니다.')
+        # Saving a copy leaves the active frame's filename and modified flag intact.
+        copy='sp_export_'+secrets.token_hex(6)
+        stata.run('frame copy '+current+' '+copy,inline=False)
+        try:
+            stata.run('frame '+copy+': '+commands[fmt].format(path=path.as_posix()),inline=False)
+            return dict(content=base64.b64encode(path.read_bytes()).decode('ascii'))
+        finally:
+            stata.run('frame drop '+copy,inline=False)
+
+
 def action(req):
     op = req['op']
+    if op in ('kosis_find','kosis_plan'):
+        if not engine or req.get('revision')!=len(history):
+            raise ValueError('Stata 연결 또는 세션이 바뀌었습니다. 다시 요청하세요.')
+        try:
+            if op=='kosis_find':return kosis_job.start(req,len(history))
+            return kosis_job.preview(req,len(history),imports)
+        except ValueError:raise
+        except Exception:raise ValueError('KOSIS 자동 조회에 실패했습니다. 지표, 지역 및 기간을 확인하세요.') from None
+    if op=='kosis_download':
+        if not engine:raise ValueError('먼저 Stata를 연결하세요.')
+        return kosis_download(req)
+    if op=='mcp_lookup':
+        tables=[]
+        return dict(result=pilot_mcp.lookup(req,tables),tables=tables)
+    if op in ('kosis_meta','kosis_preview','kosis_import'):
+        if not engine:raise ValueError('먼저 Stata를 연결하세요.')
+        previous=Macro.getGlobal('c(frame)')
+        try:result=imports.handle(req,len(history))
+        except ValueError:raise
+        except Exception:raise ValueError('KOSIS 처리 실패. 통계표와 조회 범위를 확인하세요.') from None
+        if op=='kosis_import':
+            item=dict(code='frame change '+result['frame'],text='KOSIS · '+result['title']+' · '+str(result['n'])+'행',failed=False)
+            history.append(item)
+            result.update(item=item,state=state(),previous=previous)
+            first=result.get('first',{})
+            if (first.get('table_id') in (kosis_import.TFR,'DT_1B81A21') and first.get('item_id')=='T1'
+                    and result['regionCount'] in (16,17) and len(result['periods'])>1
+                    and result['selections'][0].find('전국 합계 제외')>=0):
+                years=result['periods']
+                marks=[years[round(i*(len(years)-1)/min(5,len(years)-1))] for i in range(min(6,len(years)))]
+                result['trendGraph']=TFR_GRAPH+' xlabel( '+' '.join(marks)+', labsize(small))'
+        return result
     if op=='stata_folder': return settings.choose()
     if op in ('settings','configure'):
         if op=='configure':
             provider=req['provider']
             key=req.get('key','').strip()
             validate_key(provider,key)
+            if 'model' in req:ai_models.check(provider,req['model'])
             if req.get('stata')!=settings.read():settings.save(**req['stata'])
             configure(provider,key,req.get('storage','session'))
-        return dict(temporary={p:p in session_keys for p in PROVIDERS},saved={p:bool(saved_key(p)) for p in PROVIDERS},ready={p:bool(credential(p)) for p in PROVIDERS},stata=settings.read(),folders=settings.folders(),engine=engine,active=active_folder)
+            if 'model' in req:ai_models.save(provider,req['model'])
+        return dict(models=ai_models.MODELS,choices=ai_models.read(),temporary={p:p in session_keys for p in PROVIDERS},saved={p:bool(saved_key(p)) for p in PROVIDERS},ready={p:bool(credential(p)) for p in PROVIDERS},stata=settings.read(),folders=settings.folders(),engine=engine,active=active_folder)
     if not engine:raise ValueError('설정에서 Stata 설치 위치와 에디션을 선택하고 다시 시작하세요.')
+    if op=='paper':
+        if req.get('revision')!=len(history):raise ValueError('세션이 변경됐습니다. 다시 실행하세요.')
+        try:
+            paper=paper_table.execute(req['code'],state()['variables'],run)
+            return dict(paper=paper, state=state(),item=dict(code=req['code'],text=paper['log'],failed=False))
+        except Exception as e:
+            return dict(state=state(),item=dict(code=req['code'],text=str(e)[:400],failed=True))
     if op in ('chat','agent_run') and req.get('agent'):
         if req.get('revision')!=len(history):
             raise ValueError('다른 명령이 실행되어 중단했습니다. 새로고침 후 다시 요청하세요.')
@@ -139,6 +225,11 @@ def action(req):
         if req.get('revision')!=len(history): raise ValueError('세션이 변경되었습니다. 새로고침 후 다시 요청하세요.')
         return dict(commands=prepare(req['code'],state()['variables']))
     if op=='agent_run':
+        sample=example_name(req['code'],req.get('prompt')) if 'style' not in req else None
+        if sample:
+            if req.get('revision')!=len(history):
+                raise ValueError('Stata 세션이 변경되었습니다. 다시 요청하세요.')
+            return load_example(sample)
         variables=state()['variables']
         if 'style' in req:
             command=restyle(req['code'],req['style'],variables)
@@ -154,7 +245,8 @@ def action(req):
         return result
     if op=='chat': return chat(req)
     if op=='state':
-        return dict(configured=bool(credential()),state=state(),history=history[-100:])
+        choices=ai_models.read()
+        return dict(models=ai_models.MODELS,choices=choices,mcp=pilot_mcp.available(),configured=bool(credential(choices['provider'])),state=state(),history=history[-100:])
     if op=='block':
         import re
         scope=checked_scope(req.get('scope'))
@@ -223,9 +315,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.headers.get('Host')!=host or self.path not in ('/','/style.css','/app.js','/markdown-it.js','/notebook.js'):
+        if self.headers.get('Host')!=host or self.path not in ('/','/style.css','/app.js','/markdown-it.js','/katex.min.js','/notebook.js'):
             return self.send_error(404)
-        name,typ={'/':('index.html','text/html'),'/style.css':('style.css','text/css'),'/app.js':('app.js','text/javascript'),'/markdown-it.js':('markdown-it.js','text/javascript'),'/notebook.js':('notebook.js','text/javascript')}[self.path]
+        name,typ={'/':('index.html','text/html'),'/style.css':('style.css','text/css'),'/app.js':('app.js','text/javascript'),'/katex.min.js':('katex.min.js','text/javascript'),'/markdown-it.js':('markdown-it.js','text/javascript'),'/notebook.js':('notebook.js','text/javascript')}[self.path]
         self.reply((ROOT/name).read_bytes().replace(b'__TOKEN__',TOKEN.encode()),typ)
     def do_POST(self):
         if (self.path not in ('/api','/export') or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host
@@ -248,8 +340,6 @@ if __name__=='__main__':
     except Exception:
         engine=None
         print('Stata 연결 실패. 설정에서 설치 폴더와 에디션을 확인하세요.',flush=True)
-    if engine and not Data.getVarCount() and not run('sysuse auto, clear')['failed']:
-        run('regress price mpg weight, vce(robust)')
     server=HTTPServer(('127.0.0.1',0),Handler)
     host='127.0.0.1:'+str(server.server_port)
     print('http://'+host,flush=True)
@@ -259,7 +349,19 @@ if __name__=='__main__':
         import threading
         def stop_with_window():
             try:
-                sys.stdin.buffer.read(1)
+                if os.name=='nt':
+                    # Avoid a blocking read on the desktop pipe during Stata image export.
+                    import ctypes, msvcrt, time
+                    from ctypes import wintypes
+                    handle=msvcrt.get_osfhandle(sys.stdin.fileno())
+                    peek=ctypes.WinDLL('kernel32',use_last_error=True).PeekNamedPipe
+                    peek.argtypes=(wintypes.HANDLE,ctypes.c_void_p,wintypes.DWORD,
+                                   ctypes.c_void_p,ctypes.POINTER(wintypes.DWORD),ctypes.c_void_p)
+                    available=wintypes.DWORD()
+                    while peek(handle,None,0,None,ctypes.byref(available),None) and not available.value:
+                        time.sleep(0.3)
+                else:
+                    sys.stdin.buffer.read(1)
             finally:
                 server.shutdown()
         threading.Thread(target=stop_with_window, daemon=True).start()

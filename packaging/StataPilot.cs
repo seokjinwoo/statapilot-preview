@@ -10,8 +10,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyProduct("StataPilot")]
 [assembly: AssemblyTitle("StataPilot")]
-[assembly: AssemblyVersion("0.3.0.4")]
-[assembly: AssemblyInformationalVersion("0.3.0-beta.4")]
+[assembly: AssemblyVersion("0.3.0.6")]
+[assembly: AssemblyInformationalVersion("0.3.0-beta.6")]
 
 sealed class Pilot : Form {
     readonly WebView2 web = new WebView2();
@@ -105,9 +105,10 @@ sealed class Pilot : Form {
                 if (e.Source.Split('#')[0] != uri.AbsoluteUri) return;
                 string message;
                 try { message = e.TryGetWebMessageAsString(); } catch (ArgumentException) { return; }
-                BeginInvoke((Action)(() => FileCommand(message)));
+                if (message == "notebook-pdf") BeginInvoke((Action)SavePdf);
+                else BeginInvoke((Action)(() => FileCommand(message)));
             };
-            await core.AddScriptToExecuteOnDocumentCreatedAsync("window.pilotDesktop=true");
+            await core.AddScriptToExecuteOnDocumentCreatedAsync("window.pilotDesktop=true;window.pilotPdf=true");
             core.Navigate(uri.AbsoluteUri);
         } catch (Exception ex) {
             if (closing) return;
@@ -173,6 +174,46 @@ sealed class Pilot : Form {
             if (!closing) web.CoreWebView2.PostWebMessageAsJson(json.Serialize(new {
                 result, text, name = path == null ? "analysis."+ext : Path.GetFileName(path)
             }));
+        }
+    }
+
+    bool printing;
+    async void SavePdf() {
+        if (closing || !ready || printing) return;
+        printing = true;
+        downloads++;
+        string result = "cancel", tmp = null;
+        try {
+            using (var dialog = new SaveFileDialog {
+                Filter = "PDF (*.pdf)|*.pdf", FileName = "notebook.pdf",
+                DefaultExt = "pdf", AddExtension = true, RestoreDirectory = true,
+                OverwritePrompt = true
+            }) {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                string path = dialog.FileName;
+                if (!String.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase))
+                    throw new IOException();
+                var core = web.CoreWebView2;
+                var settings = core.Environment.CreatePrintSettings();
+                settings.ShouldPrintHeaderAndFooter = false;
+                settings.ShouldPrintBackgrounds = true;
+                settings.PageWidth = 210.0 / 25.4;
+                settings.PageHeight = 297.0 / 25.4;
+                settings.MarginTop = settings.MarginBottom = 0;
+                settings.MarginLeft = settings.MarginRight = 0;
+                tmp = Path.Combine(Path.GetDirectoryName(path), ".statapilot-"+Guid.NewGuid()+".pdf");
+                if (!await core.PrintToPdfAsync(tmp, settings) || new FileInfo(tmp).Length < 100)
+                    throw new IOException();
+                if (File.Exists(path)) File.Replace(tmp,path,null);
+                else File.Move(tmp,path);
+                result = "ok";
+            }
+        } catch (Exception) { result = "error"; }
+        finally {
+            try { if (tmp != null && File.Exists(tmp)) File.Delete(tmp); } catch (Exception) {}
+            downloads--;
+            printing = false;
+            if (!closing) web.CoreWebView2.PostWebMessageAsJson(json.Serialize(new { pdf = result }));
         }
     }
 

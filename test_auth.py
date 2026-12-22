@@ -15,4 +15,11 @@ class AuthTest(unittest.TestCase):
                     request=send.call_args.args[0]
                     self.assertEqual(request.get_header('Authorization'),'Bearer sk-offline-sentinel')
                     self.assertEqual(len(json.loads(request.data).get('tools',[])),expected)
+    def test_invalidated_key(self):
+        import io
+        error = api.urllib.error.HTTPError('https://api.openai.com',401,'',{},
+            io.BytesIO(b'{"error":{"code":"token_invalidated"}}'))
+        with patch.object(api,'credential',return_value='sk-offline-sentinel'),patch.object(api.urllib.request,'urlopen',side_effect=error):
+            with self.assertRaisesRegex(ValueError,'무효화.*401'):
+                api.chat(dict(messages=[dict(role='user',content='count')]))
 if __name__=='__main__': unittest.main()

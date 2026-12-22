@@ -185,3 +185,90 @@ section.reading>:not(#notebook){display:none}
 #filePanel kbd{font:12px 'Segoe UI',sans-serif;color:#63718a}
 #filePanel hr{border:0;border-top:1px solid var(--edge);margin:5px 6px}
 @media(max-width:960px){header #importDo,header #open{display:none!important}}
+
+#mcpPanel{width:min(480px,94vw);max-height:90vh;overflow:auto;border:1px solid var(--edge);border-radius:15px;color:#203753;padding:20px}
+#mcpPanel::backdrop{background:#17284255}
+#mcpPanel h2{margin:0 0 16px}
+#mcpPanel label{font-weight:600;flex:1}
+#mcpPanel input,#mcpPanel select{display:block;width:100%;padding:9px;margin:6px 0 12px;border-radius:6px;border:1px solid var(--edge);background:white;color:inherit}
+#mcpPanel p,#mcpPreview{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#mcpPreview{white-space:pre-wrap;max-height:28vh;overflow:auto;background:#f4f7fc}
+#mcpPreview:not(:empty){padding:10px}
+#mcpFilters:not([hidden]){display:flex;gap:10px}
+#mcpPanel .bar{justify-content:flex-end;padding:0;border:none}
+#assistant #openMcp,#assistant #removeMcp{color:var(--blue);font-size:11px;overflow-wrap:anywhere}
+#assistant #removeMcp[hidden],#mcpPanel [hidden]{display:none}
+
+#nbCells .liveMath .render{cursor:auto;border-top:1px solid var(--edge);margin-top:8px;padding:12px 8px}
+#nbCells .liveMath .render:before{content:"미리보기";display:block;font-size:11px;color:var(--blue);font-weight:600}
+#nbCells .liveMath textarea{margin-bottom:6px}
+#nbCells .prose.liveMath{display:flex;flex-direction:column}
+.liveMath .render{order:2}
+.liveMath textarea{order:1}
+.prose .tools [aria-pressed=true]{background:#e8efff;color:#214fbe}
+.mathError{color:#af2039;background:#fff1f1;font-family:var(--mono)}
+.render math{font-family:"Cambria Math",math;font-size:1.12em}
+.render math[display=block]{margin:14px auto;overflow:auto}
+#thread details pre{white-space:pre-wrap;font-size:12px}
+#mcpPreview{line-height:1.65;padding:0 8px}
+#mcpPanel #mcpPreview:not(:empty){max-height:36vh}
+
+#mcpPanel:has(#ki:not([hidden])){width:min(660px,95vw)}
+#ki{display:block;margin:14px 0;border:1px solid #d3dff6;padding:14px;border-radius:10px;background:#f6f9ff}
+#ki h3{font-size:15px;margin:0 0 10px;color:#234ca4}
+#ki .kiGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:0 12px}
+#ki label{display:block;min-width:0;font-size:13px}
+#ki #kiStatus{color:#1c468f;font-weight:600}
+#ki #kiSample{overflow:auto;max-height:210px;background:white}
+#ki table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:12px}
+#ki td,#ki th{padding:5px 9px;text-align:left;border-bottom:1px solid var(--edge)}
+#ki th{background:#e7efff;position:sticky;top:0}
+#ki #kiPreview{background:#e2ebff;color:#234ca4}
+
+#paperDialog{width:min(610px,94vw);max-height:90vh;padding:22px;color:#203753;border:1px solid var(--edge);border-radius:15px}
+#paperDialog::backdrop{background:#17284255}
+#paperDialog h2{margin:0}
+#paperDialog textarea{display:block;width:100%;margin:8px 0;font:14px/1.65 var(--mono);padding:12px;border-radius:8px;border:1px solid #b8c9e4;background:#f7faff;resize:vertical}
+#paperDialog p{font-size:13px;line-height:1.6}
+#paperDialog .bar{padding:0;border:none;justify-content:flex-end}
+#paperError{color:#a42337}
+#nbBar #paperOpen,.paperTable .texOnly{background:#eaf1ff;color:#2451ac}
+.nbResult .paperTable table{width:100%;border-top:2px solid #28425e;border-bottom:2px solid #28425e}
+.nbResult .paperTable :is(td,th){background:white;border:none;color:#1d354c;padding:6px 10px;white-space:nowrap}
+.nbResult .paperTable th,.nbResult .paperTable .statsRow td{border-top:1px solid #718399}
+.nbResult .paperTable th{border-bottom:1px solid #718399;background:#f4f7fc}
+.nbResult .paperTable .seRow td{padding-top:0;color:#586f88;font-size:12px}
+.nbResult .paperTable .paperFoot{font-size:12px;line-height:1.5;color:#465c76}
+.paperTable .texOnly{font-size:12px;padding:6px 10px}
+
+.paperTable .texOnly{display:inline-flex;margin-right:6px}
+#exportHint{font-size:11px;color:#506684;padding:2px 5px;line-height:1.4}
+#printReport{display:none}
+@page{size:A4 portrait;margin:18mm 16mm}
+@media print{
+ html,body{display:block!important;height:auto!important;min-width:0!important;min-height:0!important;overflow:visible!important;margin:0!important;background:white}
+ body>*:not(#printReport){display:none!important}
+ #printReport{display:block;font:10.5pt/1.6 'Malgun Gothic','Segoe UI',sans-serif;color:#15243b;overflow-wrap:anywhere;print-color-adjust:exact}
+ #printReport :is(b,strong){display:inline}
+ #printReport :is(h1,h2,h3,h4){break-after:avoid;line-height:1.35;margin:1.2em 0 .5em}
+ #printReport h1{font-size:20pt;border-bottom:1.5pt solid #294b89;padding-bottom:8pt}
+ #printReport h2{font-size:15pt}#printReport h3{font-size:12pt;color:#244b83}
+ #printReport p{orphans:3;widows:3;margin:5pt 0}
+ #printReport :is(.nbResult,.savedTable){overflow:visible;max-height:none;border:0;margin:6pt 0;padding:0}
+ #printReport pre{white-space:pre-wrap;font:8.5pt/1.4 Consolas,'Malgun Gothic',monospace;overflow-wrap:anywhere;max-width:100%}
+ #printReport .src{padding:7pt;background:#f3f6fc}
+ #printReport img{display:block;max-width:100%;max-height:220mm;object-fit:contain;break-inside:avoid;margin:10pt auto}
+ #printReport table{min-width:0;width:100%;border-collapse:collapse;font:9pt/1.45 'Malgun Gothic',sans-serif;margin:9pt 0;font-variant-numeric:tabular-nums}
+ #printReport table.wideTable{font-size:7.5pt}
+ #printReport thead{display:table-header-group}
+ #printReport tr{break-inside:avoid}
+ #printReport :is(td,th){padding:3pt;white-space:normal;overflow-wrap:anywhere;border:none;border-bottom:.5pt solid #d7deea}
+ #printReport th{background:#edf2fb;border-top:1pt solid #344965;border-bottom:.75pt solid #344965}
+ #printReport .regression{break-inside:avoid;border-bottom:1pt solid #344965;break-after:avoid}
+ #printReport .regression td{border:none;background:white;padding-bottom:1pt}
+ #printReport .regression .seRow td{padding-top:0;padding-bottom:4pt;color:#475e77}
+ #printReport .regression .statsRow td{border-top:.75pt solid #344965}
+ #printReport .paperFoot{font-size:9pt}
+ #printReport math{font-family:'Cambria Math',math}
+ #printReport math[display=block]{margin:12pt auto}
+}

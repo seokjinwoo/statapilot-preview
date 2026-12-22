@@ -2,6 +2,10 @@
 
 이 문서는 시험판의 기능과 위험을 설명합니다. MIT 라이선스 원문은 [LICENSE](LICENSE)에 있습니다.
 
+## 설치 환경과 문서 저장
+
+Windows 10/11 x64, .NET Framework 4.8 및 Microsoft Edge WebView2 Runtime이 필요합니다. 별도의 Python이나 TeX 설치 없이 Notebook PDF와 LaTeX 소스를 저장할 수 있습니다. LaTeX 원본을 직접 조판할 때만 XeLaTeX 환경이 필요합니다. PDF는 WebView2의 인쇄 기능을 사용하며 시스템 글꼴에 따라 표시가 달라질 수 있습니다. 수식 표시는 동봉된 KaTeX(katex.LICENSE)를 사용합니다.
+
 ## 독립 개발 및 사용 권한
 
 StataPilot은 독립적으로 개발한 시험판입니다. StataCorp, OpenAI, Anthropic 또는 한글과컴퓨터가 개발하거나 후원·인증한 제품이 아닙니다. 제품명과 상표는 각 권리자에게 속합니다. 해당 명칭은 연동 대상을 설명하기 위해 사용합니다.
